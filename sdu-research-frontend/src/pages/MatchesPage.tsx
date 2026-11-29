@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import Header from "../components/Header";
 import { api, type Researcher } from "../api/client";
@@ -17,6 +17,9 @@ export default function MatchesPage() {
     sessionStorage.getItem("matchMode") === "complementary" ? "complementary" : "similar",
   );
   const researchQuery = sessionStorage.getItem("researchQuery") || "";
+  const ideaRef = useRef<HTMLParagraphElement>(null);
+  const [ideaExpanded, setIdeaExpanded] = useState(false);
+  const [ideaOverflows, setIdeaOverflows] = useState(false);
   const [researchers, setResearchers] = useState<Researcher[]>([]);
   const [loading, setLoading] = useState(Boolean(researchQuery));
   const [busy, setBusy] = useState(false);
@@ -24,6 +27,20 @@ export default function MatchesPage() {
   const [message, setMessage] = useState("");
   const [reviewed, setReviewed] = useState(() => sessionStorage.getItem("reviewedMatchSession") === sessionId);
   const userId = user?.id;
+
+  useEffect(() => {
+    const idea = ideaRef.current;
+    if (!idea) return;
+
+    const measure = () => {
+      const lineHeight = Number.parseFloat(getComputedStyle(idea).lineHeight);
+      setIdeaOverflows(idea.scrollHeight > lineHeight * 4 + 1);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(idea);
+    return () => observer.disconnect();
+  }, [researchQuery]);
 
   useEffect(() => {
     if (!researchQuery || userId === undefined) return;
@@ -92,8 +109,25 @@ export default function MatchesPage() {
       ) : (
         <main className="matches-layout">
           <aside className="matches-sidebar">
-            <p className="matches-label">Your research idea</p>
-            <h1>{researchQuery}</h1>
+            <h1 className="matches-label">Your research idea</h1>
+            <p
+              ref={ideaRef}
+              id="matches-research-idea"
+              className={ideaExpanded ? "matches-idea" : "matches-idea matches-idea-preview"}
+            >
+              {researchQuery}
+            </p>
+            {ideaOverflows && (
+              <button
+                type="button"
+                className="ui-text-button matches-idea-toggle"
+                aria-expanded={ideaExpanded}
+                aria-controls="matches-research-idea"
+                onClick={() => setIdeaExpanded(expanded => !expanded)}
+              >
+                {ideaExpanded ? "Show less" : "Show full idea"}
+              </button>
+            )}
             <div className="matches-sidebar-divider" />
             <label htmlFor="match-mode">Find researchers with</label>
             <select id="match-mode" className="match-mode" value={mode} disabled={busy || loading} onChange={e => {

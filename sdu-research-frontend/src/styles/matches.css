@@ -23,12 +23,22 @@
   letter-spacing: 0.06em;
 }
 
-.matches-sidebar h1 {
+.matches-idea {
   margin: 10px 0 0;
-  font-size: 24px;
-  line-height: 1.35;
-  letter-spacing: -0.03em;
+  font-size: 15px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.matches-idea-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.matches-idea-toggle {
+  margin-top: 8px;
 }
 
 .matches-sidebar-divider {
@@ -218,10 +228,6 @@
   .matches-sidebar,
   .matches-main {
     width: 100%;
-  }
-
-  .matches-sidebar h1 {
-    font-size: 19px;
   }
 
   .researcher-card {
