@@ -24,7 +24,7 @@ services:
     hostname: rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: research
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-research-local}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
