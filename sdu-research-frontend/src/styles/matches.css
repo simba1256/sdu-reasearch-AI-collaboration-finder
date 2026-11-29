@@ -1,0 +1,250 @@
+.matches-page {
+  min-height: 100vh;
+  background: #f8f9f6;
+  color: #1c302c;
+}
+
+.matches-layout {
+  width: min(100% - 64px, 936px);
+  margin: 0 auto;
+  padding: 55px 0 80px;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.matches-label {
+  text-transform: uppercase;
+  margin: 0;
+  color: #214f42;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.matches-sidebar h1 {
+  margin: 10px 0 0;
+  font-size: 24px;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.matches-sidebar-divider {
+  height: 1px;
+  margin: 29px 0;
+  background: #dce5df;
+}
+
+.matches-heading {
+  min-height: 40px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.matches-heading h2 {
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: -0.03em;
+}
+
+.matches-heading span {
+  color: #576d64;
+  font-size: 13px;
+}
+
+.researcher-card {
+  padding: 28px;
+  border: 1px solid #dce5df;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.researcher-card-top {
+  padding-bottom: 23px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  border-bottom: 1px solid #dce5df;
+}
+
+.researcher-avatar {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #d9e6dc;
+  color: #214f42;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.researcher-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.researcher-identity h3 {
+  margin: 0 0 5px;
+  font-size: 20px;
+}
+
+.researcher-identity p {
+  margin: 0;
+  color: #71807a;
+  font-size: 13px;
+}
+
+.researcher-score {
+  min-width: 95px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 8px;
+  background: #eaf2ed;
+  color: #214f42;
+}
+
+.researcher-score strong {
+  font-size: 25px;
+}
+
+.researcher-score strong span {
+  font-size: 12px;
+}
+
+.researcher-score > span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.researcher-section {
+  margin-top: 22px;
+}
+
+.researcher-section h4,
+.researcher-why h4 {
+  margin: 0 0 12px;
+  color: #71807a;
+  font-size: 13px;
+}
+
+.researcher-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.researcher-tags span {
+  padding: 8px 12px;
+  border: 1px solid #dce5df;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.researcher-publication + .researcher-publication {
+  margin-top: 14px;
+}
+
+.researcher-publication strong,
+.researcher-publication span {
+  display: block;
+}
+
+.researcher-publication strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.researcher-publication span {
+  margin-top: 4px;
+  color: #899791;
+  font-size: 12px;
+}
+
+.researcher-why {
+  margin-top: 23px;
+  padding: 17px;
+  border-radius: 8px;
+  background: #eaf2ed;
+}
+
+.researcher-why h4 {
+  margin-bottom: 7px;
+  color: #214f42;
+}
+
+.researcher-why p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.matches-empty {
+  padding: 45px 30px;
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+}
+
+.matches-empty h3 {
+  margin: 0;
+}
+
+.matches-empty p {
+  color: #71807a;
+}
+
+@media (max-width: 750px) {
+  .matches-layout {
+    width: min(100% - 32px, 620px);
+    padding-top: 35px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .matches-sidebar,
+  .matches-main {
+    width: 100%;
+  }
+
+  .matches-sidebar h1 {
+    font-size: 19px;
+  }
+
+  .researcher-card {
+    padding: 19px;
+  }
+
+  .researcher-card-top {
+    flex-wrap: wrap;
+  }
+
+}
+
+.matches-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.matches-actions .ui-button { flex: 1 1 145px; }
+.matches-working { margin: 14px 0 0; color: #576d64; font-size: 14px; }
+.matches-empty-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.matches-empty-query .ui-button { margin-top: 12px; }
+.matches-main .notice { margin: 0 0 14px; }
+.matches-main .form-error button { margin-top: 8px; }
+.researcher-identity .badge { margin-top: 6px; }
