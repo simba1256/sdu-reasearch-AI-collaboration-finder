@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: sdu-research-backend
@@ -30,7 +30,7 @@ jobs:
             sdu-research-backend/pytest.xml
             sdu-research-backend/pytest.log
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: sdu-research-frontend
@@ -55,7 +55,7 @@ jobs:
             sdu-research-frontend/build.log
             sdu-research-frontend/lint.log
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       DATABASE_URL: sqlite:///./ci-research.db
@@ -90,7 +90,9 @@ jobs:
         with:
           name: browser-evidence
           path: |
+            ci/test-results/
             test-results/
+            ci/playwright-report/
             playwright-report/
             backend-server.log
             frontend-server.log
