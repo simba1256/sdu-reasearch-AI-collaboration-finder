@@ -278,6 +278,13 @@ function ResearcherContent({ id, saved }: { id?: string; saved: boolean }) {
               {saving(r) ? (saved ? 'Removing…' : 'Saving…') : saved ? 'Remove from saved' : 'Save collaborator'}
             </button>)}
           {id && r.canRequestCollaboration && <CollaborationForm researcherId={r.id} existingStatus={r.collaborationStatus} />}
+          {id && !r.isOwnProfile && !r.collaborationStatus && (
+            <p className="collaboration-help muted">
+              {r.canRequestCollaboration
+                ? 'You can send a collaboration request without saving this researcher or sharing your email.'
+                : 'In-app collaboration requests are available for researchers with a platform account.'}
+            </p>
+          )}
         </div>
         {id && <ResearchNetwork id={r.id} name={r.name} />}
       </article>;

@@ -94,6 +94,11 @@ test('QA-19 save once and remove from the shortlist', async ({ page }, info) => 
 });
 
 test('QA-20 send, accept or decline requests and reject duplicates', async ({ page, browser }, info) => {
+  const reviewer = await signIn(page);
+  const externalId = await findResearcher(page, reviewer, 'QA External Researcher');
+  await page.goto(`/researchers/${externalId}`);
+  await expect(page.getByText('In-app collaboration requests are available for researchers with a platform account.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Request collaboration' })).toHaveCount(0);
   const receiver = await browser.newPage();
   try {
     await signIn(receiver, member);
@@ -104,6 +109,7 @@ test('QA-20 send, accept or decline requests and reject duplicates', async ({ pa
         const id = await findResearcher(sender, headers, 'QA SDU Researcher');
         const message = `Study machine learning evidence — ${decision} ${randomUUID().slice(0, 8)}`;
         await sender.goto(`/researchers/${id}`);
+        await expect(sender.getByText('You can send a collaboration request without saving this researcher or sharing your email.')).toBeVisible();
         await sender.getByRole('button', { name: 'Request collaboration' }).click();
         const send = sender.getByRole('button', { name: 'Send request' });
         await expect(send).toBeDisabled();
@@ -160,6 +166,8 @@ test('QA-21 academic links and contact sharing', async ({ page, browser }, info)
       await page.reload();
       await expect(page.getByRole('link', { name: 'ORCID profile' })).toBeVisible();
       await expect(email).toHaveCount(0);
+      await page.getByRole('button', { name: 'Request collaboration' }).click();
+      await expect(page.getByRole('textbox', { name: 'Tell them what you’d like to work on' })).toBeVisible();
       await evidence(page, info, 'QA-21 Contact hidden');
     } finally {
       await expect(await updateSharing(true)).toBeOK();

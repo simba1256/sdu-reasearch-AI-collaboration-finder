@@ -86,10 +86,11 @@ export default function ProfilePage({ publicationsOnly = false }: { publications
           <label>Your expertise<textarea maxLength={500} placeholder="What methods and domain skills can you contribute?" value={form.expertise} onChange={e => setForm({ ...form, expertise: e.target.value })} /></label>
           <label>Biography<textarea maxLength={2000} value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} /></label>
           <label className="profile-contact-choice">
-            <input type="checkbox" checked={form.share_contact_email}
+            <input type="checkbox" aria-describedby="profile-contact-help" checked={form.share_contact_email}
               onChange={e => setForm({ ...form, share_contact_email: e.target.checked })} />
             <span>Show my account email to signed-in researchers</span>
           </label>
+          <p id="profile-contact-help" className="muted">Optional. You can send and receive collaboration requests with your email hidden.</p>
           <button className="primary-button" disabled={Boolean(busy)}>Save profile</button>
         </form>
         <section className="researcher-card"><h2>Connect research accounts</h2>
