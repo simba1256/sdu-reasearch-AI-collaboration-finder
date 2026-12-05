@@ -272,7 +272,7 @@ function ResearcherContent({ id, saved }: { id?: string; saved: boolean }) {
         </div>}
         <div className="directory-card-actions">
           {!id && <Link className="ui-button" to={profilePath} state={profileState}>View profile <span aria-hidden="true">→</span></Link>}
-          {!r.isOwnProfile && ((justSaved.includes(r.id) || r.saved)
+          {!r.isOwnProfile && (!saved && (justSaved.includes(r.id) || r.saved)
             ? <Link className="ui-button" to="/connections">Saved <span aria-hidden="true">✓</span></Link>
             : <button className={saved ? 'ui-button ui-danger' : 'ui-button ui-primary'} disabled={busy !== null || discovering} onClick={() => void toggle(r)}>
               {saving(r) ? (saved ? 'Removing…' : 'Saving…') : saved ? 'Remove from saved' : 'Save collaborator'}

@@ -16,6 +16,9 @@ export default function MatchesPage() {
   const [mode, setMode] = useState<MatchOptions["mode"]>(() =>
     sessionStorage.getItem("matchMode") === "complementary" ? "complementary" : "similar",
   );
+  const [scope, setScope] = useState<"all" | "local">(() =>
+    sessionStorage.getItem("matchScope") === "local" ? "local" : "all",
+  );
   const researchQuery = sessionStorage.getItem("researchQuery") || "";
   const ideaRef = useRef<HTMLParagraphElement>(null);
   const [ideaExpanded, setIdeaExpanded] = useState(false);
@@ -45,7 +48,7 @@ export default function MatchesPage() {
   useEffect(() => {
     if (!researchQuery || userId === undefined) return;
     const controller = new AbortController();
-    getMatches(userId, { text: researchQuery, mode, min_score: 0.1, scope: "all", session_id: sessionId }, controller.signal)
+    getMatches(userId, { text: researchQuery, mode, min_score: 0.1, scope, session_id: sessionId }, controller.signal)
       .then(rows => {
         if (!controller.signal.aborted) setResearchers(rows);
       })
@@ -59,7 +62,7 @@ export default function MatchesPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [researchQuery, mode, sessionId, refresh, userId]);
+  }, [researchQuery, mode, scope, sessionId, refresh, userId]);
 
   const [researcher] = researchers;
   const explanation = researcher?.whyRecommended.split(". Session feedback adjustment:")[0];
@@ -84,7 +87,7 @@ export default function MatchesPage() {
     try {
       const rows = await api<Researcher[]>(`/matches/${researcher.id}/decision`, {
         method: "PUT",
-        body: JSON.stringify({ decision, text: researchQuery, scope: "all", mode, min_score: 0.1, session_id: sessionId }),
+        body: JSON.stringify({ decision, text: researchQuery, scope, mode, min_score: 0.1, session_id: sessionId }),
       });
       setResearchers(rows);
       sessionStorage.setItem("reviewedMatchSession", sessionId);
@@ -140,6 +143,19 @@ export default function MatchesPage() {
             }}>
               <option value="similar">Similar expertise</option>
               <option value="complementary">Complementary expertise</option>
+            </select>
+            <label htmlFor="match-scope">Search scope</label>
+            <select id="match-scope" className="match-mode" value={scope} disabled={busy || loading} onChange={e => {
+              const nextScope = e.target.value === "local" ? "local" : "all";
+              sessionStorage.setItem("matchScope", nextScope);
+              setScope(nextScope);
+              setResearchers([]);
+              setMessage("");
+              setLoading(true);
+              setError("");
+            }}>
+              <option value="all">All Researchers</option>
+              <option value="local">SDU Only</option>
             </select>
             <div className="match-sidebar-links">
               <Link className="ui-link" to="/researchers">Browse researchers <span aria-hidden="true">→</span></Link>
