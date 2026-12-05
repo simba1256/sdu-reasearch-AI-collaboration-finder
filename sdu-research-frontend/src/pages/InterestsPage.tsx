@@ -42,7 +42,11 @@ export default function InterestsPage() {
           body: JSON.stringify({ interests: interestsToSave }),
         }),
       );
-      navigate(user?.onboarding_completed ? "/profile" : "/", { replace: true });
+      if (user?.onboarding_completed) {
+        navigate("/profile", { replace: true });
+      } else {
+        navigate("/", { replace: true, state: { showEmailVisibilityNotice: true } });
+      }
     } catch (e) {
       setError(errorMessage(e));
     } finally {
