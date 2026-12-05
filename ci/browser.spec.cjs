@@ -29,5 +29,11 @@ test('Skip onboarding',async({page})=>{
  await register(page); await page.getByRole('button',{name:'Skip for now'}).click(); await expect(page).toHaveURL('http://localhost:5173/');
 });
 test('Swagger API documentation',async({page})=>{
+ const assets = ['swagger-ui-bundle.js', 'swagger-ui.css'];
+ await page.route('https://cdn.jsdelivr.net/npm/swagger-ui-dist@*/swagger-ui*', async route => {
+   const asset = new URL(route.request().url()).pathname.split('/').pop();
+   if (!assets.includes(asset)) return route.fallback();
+   await route.fulfill({ path: require.resolve(`swagger-ui-dist/${asset}`) });
+ });
  await page.goto('http://localhost:8000/docs'); await expect(page.locator('.swagger-ui .opblock').first()).toBeVisible();
 });
