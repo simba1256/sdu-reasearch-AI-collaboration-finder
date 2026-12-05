@@ -7,7 +7,7 @@ import {
   type ClipboardEvent,
   type FormEvent,
 } from "react";
-import { useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 const MAX_IDEA_LENGTH = 2000;
 
@@ -19,6 +19,8 @@ const examples = [
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const showEmailVisibilityNotice = state?.showEmailVisibilityNotice === true;
   const ideaInput = useRef<HTMLTextAreaElement>(null);
 
   const [query, setQuery] = useState("");
@@ -31,6 +33,10 @@ export default function HomePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [pasteWarning, setPasteWarning] = useState("");
+
+  useEffect(() => {
+    if (showEmailVisibilityNotice) window.scrollTo(0, 0);
+  }, [showEmailVisibilityNotice]);
 
   useEffect(() => {
     let active = true;
@@ -121,6 +127,22 @@ export default function HomePage() {
   return (
     <div className="home-page">
       <Header />
+
+      {showEmailVisibilityNotice && (
+        <section className="home-email-notice" aria-label="Email visibility">
+          <div role="status">
+            <strong>Choose who can see your email</strong>
+            <p>Share your email with signed-in researchers if you want them to contact you directly. You can use collaboration requests with your email hidden.</p>
+          </div>
+          <Link className="ui-button ui-primary" to="/profile#profile-contact-email" replace>
+            Set email visibility
+          </Link>
+          <button className="ui-button home-email-dismiss" type="button" aria-label="Dismiss email notice"
+            onClick={() => navigate("/", { replace: true })}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </section>
+      )}
 
       <main className="home-content">
         <h1>Find research collaborators</h1>

@@ -70,6 +70,7 @@
 .collaboration-form label { font-weight: 650; }
 .collaboration-form .inline-actions { margin-top: 0; }
 .directory-card-actions > .notice { flex: 1 0 100%; margin: 0; }
+.collaboration-help { flex-basis: 100%; margin: 0; }
 
 .stories-section { margin-top: 28px; }
 .stories-page .request-card { margin: 12px 0; }

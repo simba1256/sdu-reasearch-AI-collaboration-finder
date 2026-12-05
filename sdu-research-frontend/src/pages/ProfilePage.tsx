@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import Header from '../components/Header';
 import { api, errorMessage, type AcademicProfile, type AcademicStatus, type ImportRun } from '../api/client';
 
@@ -13,6 +13,8 @@ export default function ProfilePage({ publicationsOnly = false }: { publications
   const [orcid, setOrcid] = useState('');
   const [scopus, setScopus] = useState('');
   const [params] = useSearchParams();
+  const { hash } = useLocation();
+  const contactEmail = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({ name: '', institution: 'SDU University', department: '', bio: '', expertise: '', areas: '', share_contact_email: false });
   function applyProfile(p: AcademicProfile) {
     setProfile(p);
@@ -28,6 +30,9 @@ export default function ProfilePage({ publicationsOnly = false }: { publications
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+  useEffect(() => {
+    if (!loading && hash === '#profile-contact-email') contactEmail.current?.focus();
+  }, [hash, loading]);
   async function perform(name: string, action: () => Promise<string>) {
     if (busy) return;
     setBusy(name); setError(''); setMessage('');
@@ -86,10 +91,11 @@ export default function ProfilePage({ publicationsOnly = false }: { publications
           <label>Your expertise<textarea maxLength={500} placeholder="What methods and domain skills can you contribute?" value={form.expertise} onChange={e => setForm({ ...form, expertise: e.target.value })} /></label>
           <label>Biography<textarea maxLength={2000} value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} /></label>
           <label className="profile-contact-choice">
-            <input type="checkbox" checked={form.share_contact_email}
+            <input id="profile-contact-email" ref={contactEmail} type="checkbox" aria-describedby="profile-contact-help" checked={form.share_contact_email}
               onChange={e => setForm({ ...form, share_contact_email: e.target.checked })} />
             <span>Show my account email to signed-in researchers</span>
           </label>
+          <p id="profile-contact-help" className="muted">Optional. You can send and receive collaboration requests with your email hidden.</p>
           <button className="primary-button" disabled={Boolean(busy)}>Save profile</button>
         </form>
         <section className="researcher-card"><h2>Connect research accounts</h2>
