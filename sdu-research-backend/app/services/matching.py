@@ -1,8 +1,11 @@
-
-    
-  
+import re
 from math import sqrt
 from app.services.nlp import concepts, document, similarities, COMPLEMENTS
+
+EXCLUDED_TOPIC_CLAUSE = re.compile(
+    r"(?P<included>.+?)\s*,\s*not\s+(?P<excluded>[^,;!?]+?)[.!?]?",
+    flags=re.IGNORECASE,
+)
 
 
 def profile(row):
@@ -21,17 +24,31 @@ def profile(row):
 def match(rows, query, mode='similar', own_expertise='', backend='ontology', model_name='', *, with_profiles=True):
     if not rows:
         return []
+    search_text = query.strip()
+    excluded_topics = set()
+    exclusion = EXCLUDED_TOPIC_CLAUSE.fullmatch(search_text)
+    if exclusion:
+        excluded_topics = set(concepts(exclusion.group("excluded")))
+        if excluded_topics:
+            search_text = exclusion.group("included").strip()
+
     docs = [document(r) for r in rows]
-    lexical, semantic, engine = similarities(query, docs, backend, model_name)
-    wanted = set(concepts(query))
+    lexical, semantic, engine = similarities(search_text, docs, backend, model_name)
+    wanted = set(concepts(search_text)) - excluded_topics
     own = set(concepts(own_expertise))
     missing = wanted - own
-    # Related methods are only considered when the idea has no explicit skill gap.
-    adjacent = {t for topic in wanted for t in COMPLEMENTS.get(topic, [])} - own - wanted
+    adjacent = (
+        {topic for wanted_topic in wanted for topic in COMPLEMENTS.get(wanted_topic, [])}
+        - own
+        - wanted
+        - excluded_topics
+    )
     targets = missing if missing and own else adjacent if own else set()
     results = []
     for i, row in enumerate(rows):
         tags = set(concepts(docs[i]))
+        if tags & excluded_topics:
+            continue
         shared = wanted & tags
         concept_score = len(shared) / sqrt(max(1, len(wanted)) * max(1, len(tags)))
         relevance = (.65 * concept_score + .35 * float(lexical[i])) if wanted else float(lexical[i])
