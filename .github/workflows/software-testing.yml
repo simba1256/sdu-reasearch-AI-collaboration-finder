@@ -1,0 +1,97 @@
+name: Software testing
+on:
+  push:
+    branches: [ci/software-testing]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: sdu-research-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: |
+          set -o pipefail
+          python -m pytest -vv --junitxml=pytest.xml 2>&1 | tee pytest.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-results
+          path: |
+            sdu-research-backend/pytest.xml
+            sdu-research-backend/pytest.log
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: sdu-research-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log
+      - if: success() || failure()
+        run: |
+          set -o pipefail
+          npm run lint 2>&1 | tee lint.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-results
+          path: |
+            sdu-research-frontend/build.log
+            sdu-research-frontend/lint.log
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: sqlite:///./ci-research.db
+      JWT_SECRET: ci-only-ephemeral-secret-not-for-production
+      VITE_API_URL: http://localhost:8000/api/v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: pip install -r sdu-research-backend/requirements.txt
+      - working-directory: sdu-research-backend
+        run: |
+          python -m alembic upgrade head
+          PYTHONPATH=. python ../ci/acceptance_server.py > ../backend-server.log 2>&1 &
+      - working-directory: sdu-research-frontend
+        run: |
+          npm ci
+          npm run dev -- --host 127.0.0.1 --port 5173 --strictPort > ../frontend-server.log 2>&1 &
+      - run: |
+          curl --retry 30 --retry-connrefused --retry-delay 2 --fail http://localhost:8000/docs
+          curl --retry 30 --retry-connrefused --retry-delay 2 --fail http://localhost:5173
+          npm install --no-save --no-package-lock @playwright/test@1.56.1 swagger-ui-dist@5.17.14
+          npx playwright install --with-deps chromium
+      - run: npx playwright test --config=ci/playwright.config.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence
+          path: |
+            ci/test-results/
+            test-results/
+            ci/playwright-report/
+            playwright-report/
+            backend-server.log
+            frontend-server.log
