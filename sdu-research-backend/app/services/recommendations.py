@@ -58,8 +58,6 @@ def recommendations(db, user, request: MatchInput):
     cache = get_cache()
     base = None
     if cache is not None:
-        # A changed profile, publication, interest or model selects a new key.
-        # Scope stays outside the key because the base scores cover all scopes.
         evidence = [
             [row.id, row.areas, row.expertise, row.bio,
              [[item.get("title"), item.get("abstract")] for item in row.publications]]
@@ -68,7 +66,7 @@ def recommendations(db, user, request: MatchInput):
         snapshot = [user.id, request.text, request.mode, own_text, settings.nlp_backend,
                     settings.embedding_model, evidence]
         revision = hashlib.sha256(json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-        key = f"research:ranking:v1:{revision}"
+        key = f"research:ranking:v2:{revision}"
         try:
             stored = cache.get(key)
             if stored:
